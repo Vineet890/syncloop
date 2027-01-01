@@ -4,7 +4,7 @@ const authenticateToken = require('../middleware/authMiddleware');
 const Meeting = require('../models/Meeting');
 const Workspace = require('../models/Workspace');
 const Reply = require('../models/Reply');
-const groq = require('../config/groq');
+const { getGroq, models } = require('../config/groq');
 let io;
 
 router.setSocketIo = (socketIo) => { io = socketIo; };
@@ -48,7 +48,9 @@ router.get('/', authenticateToken, async (req, res) => {
         const limitNum = Math.min(100, Math.max(1, parseInt(limit)));
         const skipNum = (pageNum - 1) * limitNum;
 
-        const meetings = await Meeting.find({ workspaceId })
+        const workspace = await Workspace.findById(workspaceId);
+        if (!workspace || !workspace.members.some(m => String(m._id || m) === req.user.userId)) return res.status(403).json({error:"Access denied"});
+        const meetings = await Meeting.find({ workspaceId, allowedUsers: req.user.userId })
             .sort({ createdAt: -1 })
             .skip(skipNum)
             .limit(limitNum);
@@ -68,7 +70,7 @@ router.get('/:id', authenticateToken, async (req, res) => {
         if (!workspace) return res.status(404).json({ error: "Workspace not found" });
 
         const isAllowed = meeting.allowedUsers.some(userId => userId.toString() === req.user.userId);
-        if (!isAllowed) {
+        if (!isAllowed || !workspace.members.some(m => String(m._id || m) === req.user.userId)) {
             return res.status(403).json({ error: "Access Denied: You must be invited by the creator to view this thread." });
         }
 
@@ -114,14 +116,15 @@ router.post('/:id/chat', authenticateToken, async (req, res) => {
         if (!workspace) return res.status(404).json({ error: "Workspace not found" });
 
         const isMember = workspace.members.some(memberId => memberId.toString() === req.user.userId);
-        if (!isMember) {
+        if (!isMember || !meeting.allowedUsers.some(id => String(id) === req.user.userId)) {
             return res.status(403).json({ error: "You do not have access to chat with this meeting's AI." });
         }
 
         const replies = await Reply.find({ meetingId });
-        const allTranscripts = replies.map(r => r.transcript).join('\n---\n');
+        const allTranscripts = replies.map(r => r.transcript).filter(Boolean).join('\n---\n');
 
-        const chatCompletion = await groq.chat.completions.create({
+        if (!allTranscripts.trim()) return res.status(409).json({error:"No transcripts available yet."});
+        const chatCompletion = await getGroq().chat.completions.create({
             messages: [
                 { 
                   role: "system", 
@@ -132,10 +135,12 @@ router.post('/:id/chat', authenticateToken, async (req, res) => {
                   content: message 
                 }
             ],
-            model: "llama-3.3-70b-versatile",
+            model: models.chat,
         });
 
-        res.status(200).json({ answer: chatCompletion.choices[0].message.content });
+        const answer = chatCompletion.choices[0]?.message?.content?.trim();
+        if (!answer) return res.status(503).json({error:"AI response unavailable. Please retry."});
+        res.status(200).json({ answer });
     } catch (error) {
         res.status(500).json({ error: "Failed to chat with meeting AI" });
     }
@@ -148,11 +153,12 @@ router.post('/:id/add-user', authenticateToken, async (req, res) => {
         if (!meeting) return res.status(404).json({ error: "Meeting not found" });
 
         const workspace = await Workspace.findById(meeting.workspaceId);
-        if (workspace.ownerId.toString() !== req.user.userId && !meeting.allowedUsers.includes(req.user.userId)) {
+        if (!workspace || !workspace.members.some(m => String(m) === req.user.userId) || (String(workspace.ownerId) !== req.user.userId && !meeting.allowedUsers.some(id => String(id) === req.user.userId))) {
             return res.status(403).json({ error: "Only members of this meeting can invite others." });
         }
 
-        if (meeting.allowedUsers.includes(userId)) {
+        if (!workspace.members.some(m => String(m) === String(userId))) return res.status(400).json({error:"Invite this user to the workspace first."});
+        if (meeting.allowedUsers.some(id => String(id) === String(userId))) {
             return res.status(400).json({ error: "User is already in this meeting." });
         }
 
@@ -182,13 +188,14 @@ router.delete('/:id/remove-user', authenticateToken, async (req, res) => {
 
         const workspace = await Workspace.findById(meeting.workspaceId);
         // Only workspace owner or meeting creator can remove (assuming creator is the only one managing, or owner)
-        if (workspace.ownerId.toString() !== req.user.userId && !meeting.allowedUsers.includes(req.user.userId)) {
+        if (!workspace || !workspace.members.some(m => String(m) === req.user.userId) || (String(workspace.ownerId) !== req.user.userId && !meeting.allowedUsers.some(id => String(id) === req.user.userId))) {
             return res.status(403).json({ error: "Only members of this meeting can manage access." });
         }
 
         meeting.allowedUsers = meeting.allowedUsers.filter(id => id.toString() !== userId);
         await meeting.save();
 
+        if (io) io.in(`user:${userId}`).socketsLeave(String(meeting._id));
         res.status(200).json({ message: "User removed from meeting successfully" });
     } catch (error) {
         res.status(500).json({ error: "Failed to remove user from meeting" });

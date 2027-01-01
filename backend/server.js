@@ -10,6 +10,7 @@ const Meeting = require('./models/Meeting');
 const Workspace = require('./models/Workspace');
 
 const connectDB = require('./config/db');
+const mongoose = require('mongoose');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -28,7 +29,7 @@ const server = http.createServer(app);
 // WebSockets Setup
 const io = new Server(server, {
     cors: {
-        origin: process.env.CORS_ORIGIN || "http://localhost:5173", 
+        origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(value => value.trim()) : (process.env.NODE_ENV === "production" ? ["https://syncloop.vercel.app"] : ["http://localhost:5173", "http://127.0.0.1:5173"]),
         methods: ["GET", "POST", "PUT", "DELETE"]
     }
 });
@@ -38,7 +39,7 @@ app.use(helmet());
 
 // CORS — use env variable for production
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(value => value.trim()) : (process.env.NODE_ENV === "production" ? ["https://syncloop.vercel.app"] : ["http://localhost:5173", "http://127.0.0.1:5173"]),
     credentials: true
 }));
 
@@ -55,12 +56,17 @@ const globalLimiter = rateLimit({
     message: { error: "Too many requests from this IP, please try again after 15 minutes." }
 });
 app.use('/api', globalLimiter);
+app.use('/api', (req, res, next) => {
+    if (process.env.NODE_ENV !== 'test' && mongoose.connection.readyState !== 1) return res.status(503).json({ error: 'SyncLoop is connecting to its database. Please try again shortly.' });
+    next();
+});
 
 // Initialize Database
-connectDB();
+if (process.env.NODE_ENV !== "test") connectDB();
 
 // Pass socket.io instance to routes that need it
 meetingRoutes.setSocketIo(io);
+workspaceRoutes.setSocketIo(io);
 replyRoutes.setSocketIo(io);
 commentRoutes.setSocketIo(io);
 
@@ -70,7 +76,7 @@ io.use((socket, next) => {
     if (!token) {
         return next(new Error("Authentication error"));
     }
-    jwt.verify(token, process.env.JWT_SECRET || 'super_secret_key', (err, decoded) => {
+    jwt.verify(token, require('./config/jwt'), (err, decoded) => {
         if (err) return next(new Error("Authentication error"));
         socket.user = decoded;
         next();
@@ -78,6 +84,7 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
+    socket.join(`user:${socket.user.userId}`);
     socket.on('join_meeting', async (meetingId) => {
         try {
             const meeting = await Meeting.findById(meetingId);
@@ -87,7 +94,7 @@ io.on('connection', (socket) => {
             if (!workspace) return;
 
             const isMember = workspace.members.some(m => m.toString() === socket.user.userId);
-            if (isMember) {
+            if (isMember && meeting.allowedUsers.some(userId => String(userId) === socket.user.userId)) {
                 socket.join(meetingId);
             }
         } catch (err) {
@@ -113,10 +120,15 @@ app.use('/api/analytics', analyticsRoutes);
 app.get('/health', (req, res) => {
     res.status(200).send('OK');
 });
+app.get('/ready', (req, res) => {
+    const ready = mongoose.connection.readyState === 1;
+    res.status(ready ? 200 : 503).json({ ready });
+});
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-    console.error("Global Error Handler caught:", err.stack);
+    if (err.code === "LIMIT_FILE_SIZE") return res.status(413).json({error:"Video exceeds the 25 MB limit."});
+    console.error("Global Error Handler:", err.name);
     res.status(500).json({ error: "An unexpected internal server error occurred." });
 });
 

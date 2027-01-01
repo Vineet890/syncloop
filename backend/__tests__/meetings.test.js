@@ -49,6 +49,12 @@ describe('Meetings API Security & Functionality', () => {
       expect(response.body).toHaveProperty('error', 'Workspace ID is required');
     });
 
+    it('rejects a user who is not a workspace member', async () => {
+      Workspace.findById.mockResolvedValueOnce({ ownerId: 'another_user', members: ['another_user'] });
+      const response = await request(app).get('/api/meetings?workspaceId=ws_1').set('Authorization', 'Bearer valid_token');
+      expect(response.status).toBe(403);
+    });
+
     it('should fetch meetings for a given workspace', async () => {
       const mockResult = [
         { _id: 'm1', title: 'Q1 Review', workspaceId: 'ws_1' }

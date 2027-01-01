@@ -1,128 +1,421 @@
-import { Link } from 'react-router-dom';
-import GlobalFooter from '../components/layout/GlobalFooter';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Brand, ThemeButton, Status, Avatar } from "../components/ui/Design";
+import { CameraIcon, SearchIcon, UsersIcon } from "../components/ui/Icons";
 
-function LandingView() {
+const repo = "https://github.com/Vineet890/syncloop";
+
+function Preview() {
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground overflow-x-hidden relative">
-      {/* GLOBAL VIBRANT BACKGROUND ORBS */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-primary/20 rounded-full blur-[120px] mix-blend-multiply dark:mix-blend-screen opacity-70 dark:opacity-40"></div>
-        <div className="absolute top-[40%] right-[-10%] w-[40vw] h-[40vw] bg-fuchsia-500/20 rounded-full blur-[120px] mix-blend-multiply dark:mix-blend-screen opacity-70 dark:opacity-40"></div>
-        <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-info/10 rounded-full blur-[150px] mix-blend-multiply dark:mix-blend-screen opacity-70 dark:opacity-40"></div>
+    <div
+      className="preview-wrap"
+      aria-label="Illustrative sample SyncLoop workspace"
+    >
+      <div className="preview-toolbar">
+        <span className="window-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>Engineering / Discussions</span>
+        <span className="sample-label">Sample workspace</span>
       </div>
-      
-      {/* HEADER */}
-      <header className="fixed w-full top-0 z-50 flex items-center justify-between px-6 md:px-12 py-4 border-b border-border/50 bg-background/80 backdrop-blur-md">
-        <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-primary drop-shadow-md" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4Z"/>
-          </svg>
-          <span className="text-2xl font-black tracking-tighter">SyncLoop</span>
+      <div className="preview-grid">
+        <aside className="preview-sidebar">
+          <div className="preview-brand">
+            ∞ <b>SyncLoop</b>
+          </div>
+          <div className="preview-workspace">
+            <Avatar name="Engineering" />
+            <span>
+              Engineering<small>Workspace</small>
+            </span>
+          </div>
+          <span>Home</span>
+          <span>Analytics &amp; Search</span>
+          <span>Team</span>
+          <hr />
+          <small>DISCUSSIONS</small>
+          <b className="preview-selected">Sprint planning</b>
+          <span>Release checklist</span>
+          <span>API documentation</span>
+        </aside>
+        <div className="preview-main">
+          <div className="preview-crumb">Threads / Sprint planning</div>
+          <h3>Sprint planning — API integration</h3>
+          <div className="flex items-center gap-2">
+            <Status status="Open" />
+            <small>Engineering</small>
+          </div>
+          <div className="preview-entry">
+            <div className="preview-person">
+              <Avatar name="Maya" />
+              <div>
+                <b>Maya Chen</b>
+                <small>Video update · example</small>
+              </div>
+            </div>
+            <div className="code-video">
+              <div className="code-top">
+                <span>api/client.ts</span>
+                <span>● ○ ○</span>
+              </div>
+              <div className="code-body">
+                <div>
+                  <em>01</em> <strong>async function</strong> getProject(id){" "}
+                  {"{"}
+                </div>
+                <div>
+                  <em>02</em> &nbsp; const response = <strong>await</strong>{" "}
+                  api.get(id);
+                </div>
+                <div>
+                  <em>03</em> &nbsp; return response.data;
+                </div>
+                <div>
+                  <em>04</em> {"}"}
+                </div>
+                <div className="code-highlight">
+                  <em>05</em> // Validate response schema
+                </div>
+              </div>
+              <div className="video-caption">
+                <span>▸ &nbsp; API integration walkthrough</span>
+                <small>Illustration</small>
+              </div>
+            </div>
+            <div className="preview-summary">
+              <b>AI summary</b>
+              <p>
+                The team will standardize the API client and handle
+                authentication errors in one place.
+              </p>
+              <div className="action-line">
+                ✓ &nbsp; Add response validation
+              </div>
+              <div className="action-line">✓ &nbsp; Review retry behavior</div>
+            </div>
+            <div className="preview-comment">
+              <Avatar name="Jordan" />
+              <div>
+                <b>Jordan Lee</b>
+                <p>Can we reuse the client for the dashboard?</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-4">
-          <Link to="/login" className="px-4 py-2 text-sm font-medium transition-colors rounded-xl text-muted-foreground hover:text-foreground">
-            Sign In
-          </Link>
-          <Link to="/login" className="px-4 py-2 text-sm font-bold transition-all rounded-xl shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 active:scale-95">
-            Get Started Free
-          </Link>
-        </div>
-      </header>
-
-      {/* HERO SECTION */}
-      <main className="flex-1">
-        <section className="relative flex flex-col items-center justify-center px-4 py-32 text-center overflow-hidden">
-          <div className="relative z-10 mt-12 w-full max-w-6xl mx-auto">
-            <h1 className="max-w-5xl mx-auto mb-8 text-5xl font-black tracking-tighter sm:text-7xl lg:text-[6rem] leading-[1.1]">
-              <span className="block pb-2">Meetings that</span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-primary via-info to-fuchsia-500 drop-shadow-sm pb-4">don't waste your time.</span>
-            </h1>
-            <p className="max-w-2xl mx-auto mb-12 text-xl font-medium text-muted-foreground leading-relaxed">
-              SyncLoop replaces endless live calls with asynchronous video threads. Record your updates, watch them on your own time, and let AI summarize the key takeaways.
+        <aside className="preview-assistant">
+          <b>Sync Intelligence</b>
+          <p>Ask about this thread.</p>
+          <div className="preview-question">What are the key decisions?</div>
+          <div className="preview-answer">
+            <small>Sync Intelligence</small>
+            <p>
+              Use a shared API client, validate responses, and centralize
+              authentication errors.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <Link to="/login" className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold transition-all rounded-full shadow-[0_0_40px_-10px_rgba(59,130,246,0.6)] bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 active:scale-95">
-                Start for free
-              </Link>
-              <a href="#features" className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold transition-all rounded-full bg-white/5 backdrop-blur-xl border border-white/20 text-foreground hover:bg-white/10 dark:bg-black/20 dark:hover:bg-black/40 shadow-xl hover:shadow-2xl">
-                Explore Features
-              </a>
-            </div>
           </div>
-        </section>
-
-        {/* HOW IT WORKS SECTION */}
-        <section className="px-4 py-24">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid md:grid-cols-3 gap-12 text-center">
-              <div>
-                <div className="w-16 h-16 mx-auto bg-primary/10 rounded-2xl flex items-center justify-center mb-6 text-2xl font-black text-primary">1</div>
-                <h3 className="text-2xl font-bold mb-4">Record your update</h3>
-                <p className="text-muted-foreground leading-relaxed">Turn on your camera and screen. Talk through your project, give feedback, or explain a complex issue.</p>
-              </div>
-              <div>
-                <div className="w-16 h-16 mx-auto bg-primary/10 rounded-2xl flex items-center justify-center mb-6 text-2xl font-black text-primary">2</div>
-                <h3 className="text-2xl font-bold mb-4">AI processes it</h3>
-                <p className="text-muted-foreground leading-relaxed">AI automatically transcribes your video and extracts key action items and summaries instantly.</p>
-              </div>
-              <div>
-                <div className="w-16 h-16 mx-auto bg-primary/10 rounded-2xl flex items-center justify-center mb-6 text-2xl font-black text-primary">3</div>
-                <h3 className="text-2xl font-bold mb-4">Team responds</h3>
-                <p className="text-muted-foreground leading-relaxed">Teammates watch when they are free, read the summary, and reply with their own nested video threads.</p>
-              </div>
-            </div>
+          <div className="preview-input">
+            Ask a question… <span>↑</span>
           </div>
-        </section>
-
-        {/* FEATURES GRID */}
-        <section id="features" className="py-24 bg-muted/30 border-y">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-5xl mb-4">Built for speed and clarity.</h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">Everything you need to communicate effectively without ever scheduling a live call.</p>
-            </div>
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="bg-background border p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-6">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                </div>
-                <h3 className="text-xl font-bold mb-2">Video Threads</h3>
-                <p className="text-muted-foreground leading-relaxed">Record your screen and camera directly in the browser. Reply to specific videos to keep the conversation perfectly contextual.</p>
-              </div>
-              <div className="bg-background border p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-6">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                </div>
-                <h3 className="text-xl font-bold mb-2">Smart AI Summaries</h3>
-                <p className="text-muted-foreground leading-relaxed">Every video is instantly transcribed and summarized. Stop watching 10-minute videos just to find one action item.</p>
-              </div>
-              <div className="bg-background border p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-6">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <h3 className="text-xl font-bold mb-2">Team Workspaces</h3>
-                <p className="text-muted-foreground leading-relaxed">Create private workspaces for different projects or departments. Invite your teammates and organize discussions securely.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA SECTION */}
-        <section className="py-32 px-6 text-center">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-6">Ready to cancel your next meeting?</h2>
-            <p className="text-xl text-muted-foreground mb-10">Join the waitlist of teams switching to asynchronous communication.</p>
-            <Link to="/login" className="inline-flex items-center justify-center px-10 py-5 text-lg font-bold transition-transform rounded-full shadow-xl bg-primary text-primary-foreground hover:scale-105 active:scale-95">
-              Get Started for Free
-            </Link>
-          </div>
-        </section>
-
-      </main>
-
-      <GlobalFooter />
+        </aside>
+      </div>
     </div>
   );
 }
 
-export default LandingView;
+export default function LandingView({ isDarkMode, toggleDarkMode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  return (
+    <div className="marketing">
+      <header className="marketing-nav">
+        <div className="marketing-nav-inner">
+          <Brand />
+          <nav
+            aria-label="Main navigation"
+            className={menuOpen ? "public-links open" : "public-links"}
+          >
+            <a href="#product" onClick={() => setMenuOpen(false)}>
+              Product
+            </a>
+            <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
+              How it works
+            </a>
+            <a href={repo} target="_blank" rel="noreferrer">
+              GitHub ↗
+            </a>
+          </nav>
+          <div className="nav-actions">
+            <ThemeButton
+              isDarkMode={isDarkMode}
+              toggleDarkMode={toggleDarkMode}
+            />
+            <Link className="sign-in-link" to="/login">
+              Sign in
+            </Link>
+            <Link
+              className="button primary-button nav-cta"
+              to="/login?mode=register"
+            >
+              Get started <span>↗</span>
+            </Link>
+            <button
+              className="icon-button mobile-menu"
+              aria-label="Toggle navigation"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              ☰
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section className="hero marketing-container">
+          <div className="hero-layout">
+            <div>
+              <p className="eyebrow">
+                <span /> ASYNCHRONOUS COLLABORATION
+              </p>
+              <h1>
+                Stay in sync.
+                <br />
+                <span>Skip the meeting.</span>
+              </h1>
+            </div>
+            <div className="hero-copy">
+              <p>
+                Record an update, share context, and move work forward — without
+                finding another time to meet.
+              </p>
+              <div className="hero-actions">
+                <Link
+                  className="button primary-button"
+                  to="/login?mode=register"
+                >
+                  Get started <span>↗</span>
+                </Link>
+                <a className="button secondary-button" href="#how-it-works">
+                  See how it works <span>↓</span>
+                </a>
+              </div>
+              <small>Built for distributed engineering teams.</small>
+            </div>
+          </div>
+          <div className="hero-product-stage">
+            <div className="context-system">
+              <div className="context-title"><span>FROM UPDATE TO DECISION</span><p>One thread. Shared understanding.</p></div>
+              <div className="context-map" aria-label="Recording flows into a summary, followed by a team discussion">
+                {[
+                  ["01", "Record", "Camera and screen", "▣"],
+                  ["02", "Understand", "Summary and transcript", "≡"],
+                  ["03", "Respond", "Discussion and decisions", "↗"],
+                ].map(([number, title, description, icon]) => (
+                  <div className="context-node" key={number}>
+                    <div className="context-object" aria-hidden="true"><div className="context-object-top">{icon}</div><div className="context-object-side" /></div>
+                    <div><b>{title}</b><small>{description}</small></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Preview />
+          </div>
+          <div className="preview-footnote">
+            <span>SyncLoop product demonstration</span>
+            <span>Illustrative discussion · sample content</span>
+          </div>
+        </section>
+        <section id="product" className="marketing-container feature-section">
+          <div className="section-intro">
+            <p className="eyebrow">THE PRODUCT</p>
+            <h2>
+              Bring the right context
+              <br />
+              to every conversation.
+            </h2>
+            <p>
+              From a first update to the final decision, keep the work and
+              discussion together.
+            </p>
+          </div>
+          <div className="feature-row">
+            <div>
+              <span className="feature-index">RECORD</span>
+              <h3>Record on your schedule.</h3>
+              <p>
+                Capture your camera or share your screen directly from a thread.
+                Explain the details once and let teammates watch when it suits
+                them.
+              </p>
+            </div>
+            <div className="feature-visual record-demo">
+              <span className="demo-kicker">NEW VIDEO UPDATE · EXAMPLE</span>
+              <div className="record-frame">
+                <CameraIcon />
+                <b>Choose what to capture</b>
+              </div>
+              <div className="record-options">
+                <div>
+                  <CameraIcon /> Camera
+                </div>
+                <div>
+                  <span>▣</span> Screen
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="feature-row reverse">
+            <div>
+              <span className="feature-index">UNDERSTAND</span>
+              <h3>Get the context without watching everything.</h3>
+              <p>
+                Read a generated summary, explore the transcript, or ask Sync
+                Intelligence questions about the discussion.
+              </p>
+            </div>
+            <div className="feature-visual summary-demo">
+              <div className="demo-kicker">AI SUMMARY · EXAMPLE</div>
+              <h4>Decisions from the API review</h4>
+              <p>
+                Use a shared client for requests and centralize the handling of
+                authentication errors.
+              </p>
+              <div className="demo-divider" />
+              <b>Action items</b>
+              <p>
+                ✓ &nbsp; Validate response schemas
+                <br />✓ &nbsp; Document retry behavior
+              </p>
+              <div className="demo-divider" />
+              <small>Transcript excerpt</small>
+              <p>“Let's keep error handling consistent across the app…”</p>
+            </div>
+          </div>
+          <div className="feature-row">
+            <div>
+              <span className="feature-index">DISCUSS</span>
+              <h3>Keep conversations connected.</h3>
+              <p>
+                Reply with a video or add a comment under a specific update.
+                Keep the questions and decisions where they belong.
+              </p>
+            </div>
+            <div className="feature-visual discussion-demo">
+              <span className="demo-kicker">THREAD DISCUSSION · EXAMPLE</span>
+              <div className="preview-person">
+                <Avatar name="Maya" />
+                <div>
+                  <b>Maya Chen</b>
+                  <small>API integration walkthrough</small>
+                </div>
+                <CameraIcon />
+              </div>
+              <div className="nested-demo">
+                <div className="preview-person">
+                  <Avatar name="Jordan" />
+                  <div>
+                    <b>Jordan Lee</b>
+                    <p>Can we share the client for the dashboard?</p>
+                  </div>
+                </div>
+                <div className="preview-person">
+                  <Avatar name="Maya" />
+                  <div>
+                    <b>Maya Chen</b>
+                    <p>Yes — I'll include that in the next update.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="feature-row reverse">
+            <div>
+              <span className="feature-index">ORGANIZE</span>
+              <h3>Your team's shared context.</h3>
+              <p>
+                Find conversations by title or transcript, organize discussions
+                into workspaces and manage who can participate.
+              </p>
+            </div>
+            <div className="feature-visual">
+              <span className="demo-kicker">ENGINEERING · EXAMPLE</span>
+              <div className="demo-search">
+                <SearchIcon /> Search discussions
+              </div>
+              <div className="demo-thread">
+                <b>API integration</b>
+                <Status status="Open" />
+              </div>
+              <div className="demo-thread">
+                <b>Release checklist</b>
+                <Status status="Closed" />
+              </div>
+              <div className="demo-thread">
+                <UsersIcon />
+                <b>Workspace members</b>
+                <span>Manage access</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="how-it-works" className="workflow">
+          <div className="marketing-container">
+            <div className="section-intro">
+              <p className="eyebrow">HOW IT WORKS</p>
+              <h2>From update to alignment.</h2>
+            </div>
+            <div className="workflow-steps">
+              {[
+                [
+                  "01",
+                  "Create a thread",
+                  "Give your discussion a title and agenda.",
+                ],
+                [
+                  "02",
+                  "Record and share",
+                  "Capture the context your team needs.",
+                ],
+                [
+                  "03",
+                  "Review and respond",
+                  "Read summaries and reply when ready.",
+                ],
+              ].map(([n, t, d]) => (
+                <div key={n}>
+                  <span>{n}</span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="marketing-container closing">
+          <div>
+            <h2>
+              Less scheduling.
+              <br />
+              More progress.
+            </h2>
+            <p>Your next discussion can start here.</p>
+          </div>
+          <Link to="/login?mode=register" className="button primary-button">
+            Get started <span>↗</span>
+          </Link>
+        </section>
+      </main>
+      <footer className="marketing-footer">
+        <div className="marketing-container footer-inner">
+          <Brand />
+          <span>Built by Vineet Kumar</span>
+          <div>
+            <a href="#product">Product</a>
+            <a href={repo}>GitHub ↗</a>
+            <a href="mailto:vineet765245@gmail.com">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

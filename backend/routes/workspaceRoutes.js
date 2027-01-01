@@ -1,5 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const Meeting = require("../models/Meeting");
+let io;
+router.setSocketIo = socketIo => { io = socketIo; };
 const authenticateToken = require('../middleware/authMiddleware');
 const Workspace = require('../models/Workspace');
 const User = require('../models/User');
@@ -126,6 +129,9 @@ router.delete('/:id/members/:memberId', authenticateToken, async (req, res) => {
         workspace.members = workspace.members.filter(id => id.toString() !== memberIdToRemove);
         await workspace.save();
 
+        const meetings = await Meeting.find({ workspaceId: workspace._id }).select("_id");
+        await Meeting.updateMany({ workspaceId: workspace._id }, { $pull: { allowedUsers: memberIdToRemove } });
+        if (io) for (const meeting of meetings) io.in(`user:${memberIdToRemove}`).socketsLeave(String(meeting._id));
         res.status(200).json({ message: "Member removed successfully." });
     } catch (error) {
         res.status(500).json({ error: "Failed to remove member" });

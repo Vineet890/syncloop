@@ -29,7 +29,7 @@
 ## Features
 
 - **Asynchronous Video Collaboration:** Record webcam and screen-capture updates directly within the browser using the native MediaRecorder API.
-- **AI-Powered Insights:** Video audio is processed in real-time, transcribed via `whisper-large-v3`, and summarized using `llama-3.3-70b-versatile` to extract immediate context and action items.
+- **AI-Powered Insights:** Video audio is processed in real-time, transcribed via `whisper-large-v3-turbo`, and summarized using `openai/gpt-oss-20b` to extract immediate context and action items.
 - **Conversational Meeting Intelligence:** An integrated AI assistant allows users to query the context of the entire meeting thread ("List my action items" or "What was the decision on X?").
 - **Secure Workspace Management:** Role-based access control (RBAC) enabling users to create private workspaces, invite team members, and securely manage access to meeting threads.
 - **Threaded Communication:** Deeply nested text comments on specific video replies to maintain organized and contextual discussions.
@@ -186,3 +186,7 @@ SyncLoop is container-ready and configured for modern Platform-as-a-Service (Paa
 <div align="center">
   Developed by <a href="https://github.com/Vineet890">Vineet Kumar</a>
 </div>
+
+### Production configuration
+
+Copy backend/.env.example to a local .env and supply the existing credentials. Use GROQ_CHAT_MODEL, GROQ_SUMMARY_MODEL and GROQ_TRANSCRIPTION_MODEL to configure Groq models. The defaults are available on Groq's free plan, subject to account limits. Set VITE_API_URL to the existing Render backend in Vercel. CORS_ORIGIN accepts a comma-separated list of approved origins. /ready reports database readiness.

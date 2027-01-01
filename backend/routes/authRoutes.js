@@ -11,7 +11,7 @@ const authLimiter = rateLimit({
     message: { error: "Too many login/register attempts from this IP, please try again after 15 minutes." }
 });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_key';
+const JWT_SECRET = require('../config/jwt');
 
 router.post('/register', authLimiter, async (req, res) => {
     try {

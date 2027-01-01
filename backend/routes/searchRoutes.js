@@ -21,14 +21,14 @@ router.get('/', authenticateToken, async (req, res) => {
         if (!isMember) return res.status(403).json({ error: "Access denied" });
 
         const meetingMatches = await Meeting.find({
-            workspaceId: workspaceId,
+            workspaceId: workspaceId, allowedUsers: req.user.userId,
             $or: [
                 { title: { $regex: q, $options: 'i' } },
                 { agenda: { $regex: q, $options: 'i' } }
             ]
         });
 
-        const allWorkspaceMeetings = await Meeting.find({ workspaceId: workspaceId }).select('_id');
+        const allWorkspaceMeetings = await Meeting.find({ workspaceId: workspaceId, allowedUsers: req.user.userId }).select('_id');
         const meetingIds = allWorkspaceMeetings.map(m => m._id);
 
         const replyMatches = await Reply.find({

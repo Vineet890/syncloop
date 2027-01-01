@@ -19,10 +19,10 @@ router.get('/:workspaceId', authenticateToken, async (req, res) => {
         }
 
         // 1. Calculate high-level metrics
-        const activeThreads = await Meeting.countDocuments({ workspaceId, status: 'Open' });
-        const resolvedDiscussions = await Meeting.countDocuments({ workspaceId, status: 'Closed' });
+        const activeThreads = await Meeting.countDocuments({ workspaceId, allowedUsers: req.user.userId, status: 'Open' });
+        const resolvedDiscussions = await Meeting.countDocuments({ workspaceId, allowedUsers: req.user.userId, status: 'Closed' });
         
-        const meetings = await Meeting.find({ workspaceId }).select('_id title status');
+        const meetings = await Meeting.find({ workspaceId, allowedUsers: req.user.userId }).select('_id title status');
         const meetingIds = meetings.map(m => m._id);
         const replies = await Reply.find({ meetingId: { $in: meetingIds } });
         const totalVideos = replies.length;

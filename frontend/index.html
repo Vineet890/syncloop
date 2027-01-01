@@ -4,7 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SyncLoop | Asynchronous Video Meetings</title>
+    <meta
+      name="description"
+      content="Record updates, share context and move work forward with asynchronous video collaboration."
+    />
+    <title>SyncLoop | Asynchronous video collaboration</title>
+    <script>
+      const t = localStorage.getItem("darkMode");
+      if (
+        t === "true" ||
+        (t === null && matchMedia("(prefers-color-scheme: dark)").matches)
+      )
+        document.documentElement.dataset.theme = "dark";
+    </script>
   </head>
   <body>
     <div id="root"></div>

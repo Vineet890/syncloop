@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const authenticateToken = require('../middleware/authMiddleware');
 const cloudinary = require('../config/cloudinary');
-const groq = require('../config/groq');
+const { getGroq, models } = require('../config/groq');
 const Meeting = require('../models/Meeting');
 const Workspace = require('../models/Workspace');
 const Reply = require('../models/Reply');
@@ -15,7 +15,7 @@ const sendNotificationEmail = require('../utils/emailService');
 let io;
 
 const tempDir = os.tmpdir();
-const upload = multer({ dest: tempDir });
+const upload = multer({ dest: tempDir, limits: { fileSize: 25 * 1024 * 1024 }, fileFilter: (req, file, cb) => cb(null, /^(video|audio)\//.test(file.mimetype)) });
 router.setSocketIo = (socketIo) => { io = socketIo; };
 
 router.post('/', authenticateToken, upload.single('video'), async (req, res) => {
@@ -39,7 +39,7 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
         if (!workspace) return res.status(404).json({ error: "Workspace not found." });
 
         const isMember = workspace.members.some(m => m.toString() === req.user.userId);
-        if (!isMember) {
+        if (!isMember || !meeting.allowedUsers.some(id => String(id) === req.user.userId)) {
             return res.status(403).json({ error: "You do not have access to this meeting." });
         }
 
@@ -63,15 +63,15 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
 
             result = await uploadFromFile(tempFilePath);
 
-            const transcription = await groq.audio.transcriptions.create({
+            const transcription = await getGroq().audio.transcriptions.create({
                 file: fs.createReadStream(tempFilePath),
-                model: "whisper-large-v3",
+                model: models.transcription,
                 response_format: "verbose_json",
             });
 
             transcriptText = transcription.text;
 
-            const chatCompletion = await groq.chat.completions.create({
+            const chatCompletion = await getGroq().chat.completions.create({
                 messages: [
                     { 
                       role: "system", 
@@ -82,10 +82,14 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
                       content: transcriptText 
                     }
                 ],
-                model: "llama-3.3-70b-versatile",
+                model: models.summary,
             });
 
             summaryText = chatCompletion.choices[0].message.content;
+        } catch (error) {
+            if (!result) throw error;
+            console.warn('AI processing unavailable for saved video:', error.status || error.name);
+            summaryText = 'Video uploaded. AI summary unavailable; watch the recording for context.';
         } finally {
             if (fs.existsSync(tempFilePath)) {
                 fs.unlinkSync(tempFilePath);
@@ -101,7 +105,10 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
             textContent: summaryText
         });
 
-        await newReply.save();
+        try { await newReply.save(); } catch (error) {
+            if (result?.public_id) await cloudinary.uploader.destroy(result.public_id, { resource_type: 'video' }).catch(() => {});
+            throw error;
+        }
 
         try {
             const meeting = await Meeting.findById(meetingId);
@@ -146,8 +153,10 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
         if (io) io.to(meetingId).emit('new_reply', newReply);
         res.status(201).json(newReply);
     } catch (error) {
-        console.error("Upload Error:", error);
+        console.error("Upload Error:", error.status || error.name);
         res.status(500).json({ error: "Failed to process video reply" });
+    } finally {
+        if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
     }
 });
 

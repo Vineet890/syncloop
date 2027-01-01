@@ -1,6 +1,8 @@
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://syncloop-backend.onrender.com' : 'http://localhost:5000')).replace(/\/$/, '');
+
 export const apiFetch = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
-  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const baseUrl = API_BASE_URL;
   
   const headers = {
     ...options.headers,
@@ -24,13 +26,17 @@ export const apiFetch = async (endpoint, options = {}) => {
 
       // Handle token expiration globally — but not on auth endpoints (login/register)
       const isAuthEndpoint = endpoint.startsWith('/api/auth');
-      if (!isAuthEndpoint && (response.status === 401 || response.status === 403)) {
+      if (!isAuthEndpoint && response.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/';
         return response; // Stop execution
       }
 
+      if (!response.ok && !response.headers.get("content-type")?.includes("application/json")) {
+          const error = response.status === 429 ? "The service is temporarily rate limited. Please try again later." : "SyncLoop is temporarily unavailable. Please try again shortly.";
+          return Response.json({ error }, { status: response.status });
+      }
       return response;
   } catch (err) {
       console.error("API Fetch Error:", err);

@@ -2,9 +2,9 @@ const mongoose = require('mongoose');
 
 const connectDB = () => {
     if (process.env.NODE_ENV !== 'test') {
-        mongoose.connect(process.env.MONGODB_URI)
+        mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
           .then(() => console.log('Successfully connected to MongoDB Cloud!'))
-          .catch(err => console.error('MongoDB connection error:', err));
+          .catch(err => console.error('MongoDB connection unavailable:', err.name));
     }
 };
 

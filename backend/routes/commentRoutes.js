@@ -31,7 +31,7 @@ router.post('/', authenticateToken, async (req, res) => {
         if (!workspace) return res.status(404).json({ error: "Workspace not found." });
 
         const isMember = workspace.members.some(m => m.toString() === req.user.userId);
-        if (!isMember) {
+        if (!isMember || !meeting.allowedUsers.some(id => String(id) === req.user.userId)) {
             return res.status(403).json({ error: "You do not have access to comment on this video." });
         }
 
@@ -60,6 +60,10 @@ router.post('/', authenticateToken, async (req, res) => {
 
 router.get('/:replyId', authenticateToken, async (req, res) => {
     try {
+        const reply = await Reply.findById(req.params.replyId);
+        const meeting = reply && await Meeting.findById(reply.meetingId);
+        const workspace = meeting && await Workspace.findById(meeting.workspaceId);
+        if (!workspace || !workspace.members.some(m => String(m) === req.user.userId) || !meeting.allowedUsers.some(id => String(id) === req.user.userId)) return res.status(403).json({error:'Access denied'});
         const comments = await Comment.find({ replyId: req.params.replyId }).sort({ createdAt: 1 });
         res.status(200).json(comments);
     } catch (error) {
