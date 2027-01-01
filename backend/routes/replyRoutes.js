@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const { toFile } = require('groq-sdk');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -63,8 +64,13 @@ router.post('/', authenticateToken, upload.single('video'), async (req, res) => 
 
             result = await uploadFromFile(tempFilePath);
 
+            const transcriptionFile = await toFile(
+                fs.createReadStream(tempFilePath),
+                path.basename(req.file.originalname),
+                { type: req.file.mimetype }
+            );
             const transcription = await getGroq().audio.transcriptions.create({
-                file: fs.createReadStream(tempFilePath),
+                file: transcriptionFile,
                 model: models.transcription,
                 response_format: "verbose_json",
             });
