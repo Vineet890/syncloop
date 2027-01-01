@@ -24,6 +24,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // WebSockets Setup
@@ -141,3 +142,4 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 module.exports = { app, server };
+
